@@ -1,0 +1,40 @@
+# รูปคนและข้อมูลเทรน ไม่เอาขึ้น
+data/
+debug_crops/
+camera_check/
+logs/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.mp4
+*.mov
+*.avi
+
+# โมเดลและผลเทรน (ไฟล์ใหญ่ และมี path ในเครื่องติดอยู่)
+runs/
+*.pt
+*.onnx
+*.caffemodel
+*.prototxt
+
+# ไฟล์เฉพาะเครื่อง
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.streamlit/secrets.toml
+.claude/
+.vscode/
+
+# ไฟล์สำรอง log และโค้ดรุ่นเก่าที่เลิกใช้แล้ว
+_archive/
+*.bak
+*.zip
+*_log.txt
+out.txt
+/Convert dataset to zone crops.py
+/download_and_test.py
+/download_public_dataset.py
+/split_dataset.py
