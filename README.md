@@ -38,6 +38,9 @@ python shirt_classifier/split_dataset_upper.py
 python shirt_classifier/train_cls_upper.py
 ```
 
+ก่อนเทรนให้แก้ `DATA_DIR` ใน `train_cls_*.py` ให้ตรงกับโฟลเดอร์ที่แบ่งไว้ เช่น `data/upper_cls`
+เทรนเสร็จจะได้โมเดลใหม่ที่ `runs/classify/<ส่วน>_cls_new/` ถ้าจะใช้ให้แก้ `CLASSIFIER_WEIGHTS` ใน `uniform_pipeline/config.py`
+
 ชื่อคลาสที่ใช้ดูได้ใน `uniform_pipeline/config.py`
 
 ## เปิดใช้งาน

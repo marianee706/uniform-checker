@@ -1,5 +1,5 @@
 """
-config.py  —  ที่รวม "ค่าตั้งต้น" ทั้งหมดของโปรเจ็ค
+config.py ไฟล์ที่รวม "ค่าตั้งต้น" ทั้งหมดของโปรเจ็ค
 ====================================================
 ปรับค่าต่าง ๆ ที่ไฟล์นี้ไฟล์เดียว
 """
@@ -16,7 +16,7 @@ POSE_WEIGHTS = "yolov8n-pose.pt"
 CLASSIFIER_WEIGHTS = {
     "head":  "runs/classify/head_cls/weights/best.pt",
     "upper": "runs/classify/upper_cls/weights/best.pt",
-    "lower": "runs/classify/lower_cls/weights/best.pt",
+    "lower": "runs/classify/lower_cls_new/weights/best.pt",
     "shoes": "runs/classify/shoes_cls/weights/best.pt",
 }
 
