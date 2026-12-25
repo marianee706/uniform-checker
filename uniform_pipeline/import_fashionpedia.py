@@ -4,12 +4,12 @@ import_fashionpedia.py  —  ดึงรูปจากชุดข้อมู
 
 ใช้ ZoneCropper ตัวเดียวกับตอนรันจริง แล้วเดาคลาสจากป้ายกำกับของชุดข้อมูล + สี + ความยาวแขน
 ผลลัพธ์อยู่ที่ data/external/candidates/<โซน>/<คลาส>/  ยังไม่ปนกับ data/<โซน>_raw/
-** ต้องตรวจด้วยตาก่อนนำไปเทรน เพราะการเดาจากสีผิดได้ **
+ต้องดูด้วยตาก่อนเอาไปเทรน เพราะเดาจากสีแล้วผิดได้
 
 วิธีรัน (จาก root ของโปรเจ็ค):
     python uniform_pipeline/import_fashionpedia.py data/external/fashionpedia/train-00000.parquet
 
-ที่มา: Fashionpedia (Jia et al., 2020) สัญญาอนุญาต CC BY 4.0 -> ต้องอ้างอิงในรายงาน
+ที่มา: Fashionpedia (Jia et al., 2020) สัญญาอนุญาต CC BY 4.0
 """
 
 import csv

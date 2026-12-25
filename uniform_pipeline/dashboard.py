@@ -12,8 +12,6 @@ dashboard.py  —  แดชบอร์ดเว็บ: เลือกหม�
     ด้านล่าง  : ประวัติการตรวจ (บันทึกลง logs/checks.csv ด้วย)
 
 หมายเหตุ: อย่าเปิด main.py พร้อมกัน เพราะกล้องตัวเดียวกันเปิดได้ทีละโปรแกรม
-
-.venv\Scripts\python.exe -m streamlit run uniform_pipeline/dashboard.py     รัยชนแดชบอร์ด
 """
 
 import csv
