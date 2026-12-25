@@ -166,7 +166,8 @@ else:
             for rule in config.PAIR_RULES:
                 if rule["zone"] == zone and rule["label"] in info["accepted"]:
                     st.caption("⚠️ " + rule["reason"]
-                               + ("" if rule["with_zone"] in chosen else " (ต้องติ๊กตรวจเสื้อด้วย)"))
+                               + (" (ต้องติ๊กตรวจเสื้อด้วย)"
+                                  if "needs" in rule and rule["with_zone"] not in chosen else ""))
             st.caption(f"มั่นใจขั้นต่ำ {info['min_conf']:.0%}")
 
 with st.expander("วิธีเพิ่มโมเดลให้หมวดนี้"):

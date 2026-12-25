@@ -207,25 +207,33 @@ def test_รองเท้าผิดระเบียบ_FAIL_และบ�
     assert any("รองเท้า" in line for line in report.reasons)
 
 
-def test_ยีนส์คู่เสื้อช็อป_PASS():
-    for shirt in ("shop_long", "shop_short"):
-        predictors = good_predictors(lower=("jeans", 0.9), upper=(shirt, 0.9))
-        report = make_pipeline(fake_pose(), predictors).check(FRAME)
-        assert report.status == "PASS", f"{shirt}: {report.reasons}"
+def check_outfit(upper, lower):
+    predictors = good_predictors(upper=(upper, 0.9), lower=(lower, 0.9))
+    return make_pipeline(fake_pose(), predictors).check(FRAME)
 
 
-def test_ยีนส์คู่เสื้ออื่น_FAIL_และบอกเหตุผล():
-    for shirt in (("white_long", 0.9), ("white_short", 0.9), ("other_upper", 0.9), ("shop_long", 0.4)):
+def test_จับคู่เสื้อกับส่วนล่าง_ครบทุกคู่():
+    allowed = {"shop_long": {"pants", "jeans"}, "shop_short": {"pants", "jeans"},
+               "white_long": {"pants", "skirt"}, "white_short": {"pants", "skirt"}}
+    for upper, lowers in allowed.items():
+        for lower in ("pants", "jeans", "skirt"):
+            report = check_outfit(upper, lower)
+            expected = "PASS" if lower in lowers else "FAIL"
+            assert report.status == expected, f"{upper}+{lower}: {report.status} {report.reasons}"
+
+
+def test_จับคู่ผิด_บอกเหตุผลตรงเรื่องและไม่ซ้ำ():
+    for upper, lower, text in (("shop_long", "skirt", "เสื้อช็อปต้องใส่คู่กับกางเกงดำหรือยีนส์"),
+                               ("white_short", "jeans", "ชุดนักศึกษาห้ามใส่กับกางเกงยีนส์")):
+        reasons = check_outfit(upper, lower).reasons
+        assert len(reasons) == 1 and text in reasons[0], reasons
+
+
+def test_ยีนส์แต่เสื้อไม่ผ่าน_FAIL():
+    for shirt in (("other_upper", 0.9), ("shop_long", 0.4)):
         predictors = good_predictors(lower=("jeans", 0.9), upper=shirt)
         report = make_pipeline(fake_pose(), predictors).check(FRAME)
-        assert report.status == "FAIL", shirt
-        assert any("ยีนส์ต้องใส่คู่กับเสื้อช็อป" in line for line in report.reasons), report.reasons
-
-
-def test_เสื้อช็อปคู่กางเกงหรือกระโปรงปกติ_ยัง_PASS():
-    for lower in ("pants", "skirt"):
-        predictors = good_predictors(lower=(lower, 0.9), upper=("shop_long", 0.9))
-        assert make_pipeline(fake_pose(), predictors).check(FRAME).status == "PASS", lower
+        assert report.verdicts["lower"].passed is False, shirt
 
 
 def test_ยีนส์แต่ไม่ได้เลือกตรวจเสื้อ_FAIL():

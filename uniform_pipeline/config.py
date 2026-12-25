@@ -57,8 +57,24 @@ ACCEPTED = {
     },
 }
 
-# กติกาที่ต้องดู 2 โซนคู่กัน: ถ้าใส่ label ในโซน zone อีกโซนต้องเป็นหนึ่งใน needs ถึงจะผ่าน
+# กติกาที่ต้องดู 2 โซนคู่กัน (ถ้าผิด โซน zone จะไม่ผ่าน) เช็กจากบนลงล่าง ใช้เหตุผลของข้อแรกที่ผิด
+#   forbids = ห้ามใส่ label คู่กับชุดเหล่านี้
+#   needs   = ใส่ label ได้เฉพาะตอนคู่กับชุดเหล่านี้
+#
+#               กางเกงดำ   ยีนส์      กระโปรง
+#   เสื้อช็อป      ผ่าน      ผ่าน      ไม่ผ่าน
+#   เสื้อขาว      ผ่าน      ไม่ผ่าน    ผ่าน
 PAIR_RULES = [
+    {
+        "zone": "lower", "label": "skirt",
+        "with_zone": "upper", "forbids": ["shop_long", "shop_short"],
+        "reason": "เสื้อช็อปต้องใส่คู่กับกางเกงดำหรือยีนส์",
+    },
+    {
+        "zone": "lower", "label": "jeans",
+        "with_zone": "upper", "forbids": ["white_long", "white_short"],
+        "reason": "ชุดนักศึกษาห้ามใส่กับกางเกงยีนส์",
+    },
     {
         "zone": "lower", "label": "jeans",
         "with_zone": "upper", "needs": ["shop_long", "shop_short"],
