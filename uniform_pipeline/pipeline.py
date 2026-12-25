@@ -24,7 +24,7 @@ pipeline.py  —  ประกอบทุกขั้นตอนเข้า�
            print(report.status)                  # "PASS" / "FAIL" / "NO_PERSON"
 """
 
-from collections import deque
+from collections import Counter, deque
 
 import config
 from rule_engine import make_report
@@ -61,11 +61,11 @@ class Smoother:
             passed_count = sum(1 for v in zone_history if v.passed)
             majority_passed = passed_count * 2 > len(zone_history)
 
-            # หยิบคำตัดสินล่าสุดที่ "ตรงกับผลโหวต" ไปแสดง (จะได้มีกรอบ/ป้ายที่ตรงกัน)
-            for v in reversed(zone_history):
-                if v.passed == majority_passed:
-                    smoothed[zone] = v
-                    break
+            # ในกลุ่มที่ตรงกับผลโหวต ใช้คลาสที่เจอบ่อยสุด แล้วหยิบอันล่าสุดของคลาสนั้น
+            # (กฎคู่กันดูชื่อคลาสด้วย ถ้าทายพลาดเฟรมเดียวผลจะได้ไม่แกว่ง)
+            matched = [v for v in reversed(zone_history) if v.passed == majority_passed]
+            top_label = Counter(v.label for v in matched).most_common(1)[0][0]
+            smoothed[zone] = next(v for v in matched if v.label == top_label)
         return smoothed
 
 

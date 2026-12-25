@@ -8,10 +8,12 @@ rule_engine.py  —  ขั้นที่ 3: สรุปผลรวม
     ทั้ง 4 โซนผ่านหมด      ->  PASS
     มีโซนใดโซนหนึ่งไม่ผ่าน  ->  FAIL  (พร้อมบอกว่าโซนไหน เพราะอะไร)
 
+ก่อนสรุปจะเช็กกติกาคู่กัน (PAIR_RULES ใน config.py) เช่น ยีนส์ต้องใส่กับเสื้อช็อป
+
 ถ้าไม่แน่ใจหรือมองไม่เห็น ให้ FAIL ไว้ก่อน ไม่เดาว่าผ่าน
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 import config
@@ -35,10 +37,28 @@ class Report:
         return lines
 
 
+def apply_pair_rules(verdicts):
+    """
+    เช็กกติกาที่ต้องดู 2 โซนคู่กัน ถ้าผิดกติกา เปลี่ยนโซนนั้นเป็นไม่ผ่าน
+    อีกโซนต้องผ่านด้วย (มองไม่เห็น / ไม่มั่นใจ / ไม่ได้เลือกตรวจ = ยืนยันไม่ได้ = ไม่ผ่าน)
+    """
+    result = dict(verdicts)
+    for rule in config.PAIR_RULES:
+        verdict = verdicts.get(rule["zone"])
+        if verdict is None or not verdict.passed or verdict.label != rule["label"]:
+            continue
+        other = verdicts.get(rule["with_zone"])
+        if other is None or not other.passed or other.label not in rule["needs"]:
+            result[rule["zone"]] = replace(verdict, passed=False, reason=rule["reason"])
+    return result
+
+
 def make_report(person_found, verdicts):
     """รับคำตัดสินของแต่ละโซน -> คืนผลรวม (Report)"""
     if not person_found:
         return Report(status="NO_PERSON")
+
+    verdicts = apply_pair_rules(verdicts)
 
     # ต้องมีคำตัดสินครบทุกโซน และผ่านทุกโซน ถึงจะ PASS
     all_passed = all(zone in verdicts and verdicts[zone].passed

@@ -207,6 +207,43 @@ def test_รองเท้าผิดระเบียบ_FAIL_และบ�
     assert any("รองเท้า" in line for line in report.reasons)
 
 
+def test_ยีนส์คู่เสื้อช็อป_PASS():
+    for shirt in ("shop_long", "shop_short"):
+        predictors = good_predictors(lower=("jeans", 0.9), upper=(shirt, 0.9))
+        report = make_pipeline(fake_pose(), predictors).check(FRAME)
+        assert report.status == "PASS", f"{shirt}: {report.reasons}"
+
+
+def test_ยีนส์คู่เสื้ออื่น_FAIL_และบอกเหตุผล():
+    for shirt in (("white_long", 0.9), ("white_short", 0.9), ("other_upper", 0.9), ("shop_long", 0.4)):
+        predictors = good_predictors(lower=("jeans", 0.9), upper=shirt)
+        report = make_pipeline(fake_pose(), predictors).check(FRAME)
+        assert report.status == "FAIL", shirt
+        assert any("ยีนส์ต้องใส่คู่กับเสื้อช็อป" in line for line in report.reasons), report.reasons
+
+
+def test_เสื้อช็อปคู่กางเกงหรือกระโปรงปกติ_ยัง_PASS():
+    for lower in ("pants", "skirt"):
+        predictors = good_predictors(lower=(lower, 0.9), upper=("shop_long", 0.9))
+        assert make_pipeline(fake_pose(), predictors).check(FRAME).status == "PASS", lower
+
+
+def test_ยีนส์แต่ไม่ได้เลือกตรวจเสื้อ_FAIL():
+    with keep_config():
+        profiles.apply_profile("student", ["lower"])
+        report = make_pipeline(fake_pose(), good_predictors(lower=("jeans", 0.9))).check(FRAME)
+        assert report.status == "FAIL"
+
+
+def test_ตัวทำให้นิ่ง_ทายกางเกงพลาดเฟรมเดียว_ยังนับเป็นยีนส์():
+    def verdict(label):
+        return ZoneVerdict(zone="lower", passed=True, label=label, confidence=0.9)
+    smoother = Smoother(5)
+    for label in ("jeans", "jeans", "jeans", "pants"):
+        result = smoother.update({"lower": verdict(label)})
+    assert result["lower"].label == "jeans"
+
+
 def test_มองไม่เห็นโซน_FAIL_และไม่เรียกโมเดลของโซนนั้น():
     calls = []
 
